@@ -83,9 +83,10 @@ jobs:
           $lic = "$a\Licenses"
           $agility = "$opti\D3D12_OptiScaler"
           $plugins = "$opti\plugins"
+          $custom = "$opti\custom"
           $ffx2 = "$ext\FidelityFX-SDK-v2\Kits\FidelityFX\signedbin"
 
-          New-Item -ItemType Directory -Force $a, $opti, $lic, $agility, $plugins | Out-Null
+          New-Item -ItemType Directory -Force $a, $opti, $lic, $agility, $plugins, $custom | Out-Null
 
           Copy-Item "$ws\x64\ReleaseDebug\OptiScaler.dll" $a
           Copy-Item "$ext\xess\LICENSE.txt" "$lic\XeSS_LICENSE.txt"
@@ -107,6 +108,10 @@ jobs:
           # Streamlined fetcher goes next to the upscaler DLLs
           if (-not (Test-Path "$ws\Streamlined_fetcher_windows.bat")) { Write-Error "Streamlined_fetcher_windows.bat not found" }
           Copy-Item "$ws\Streamlined_fetcher_windows.bat" $opti -Force
+
+          # Custom folder goes inside the OptiScaler folder
+          if (-not (Test-Path "$ws\custom" -PathType Container)) { Write-Error "custom folder not found" }
+          Copy-Item "$ws\custom\*" $custom -Recurse -Force
 
           # Wildcard copies don't fail on zero matches (e.g. a missing submodule), so check them
           if (-not (Get-ChildItem "$opti\libxess*.dll")) { Write-Error "No XeSS DLLs copied" }
